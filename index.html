@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e1b">
+  <meta name="description" content="An interactive 3D atlas of the Solar System and a distant black hole.">
+  <title>Space Atlas · Interactive Observatory</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 1 1 4.1 2.3c-1 .7-1.6 1.3-1.6 2.7m0 3h.01"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h2m-2 6h2m-2 6h2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="universe" aria-hidden="true"></div>
+  <canvas id="space" aria-label="Interactive 3D space view. Drag to orbit and scroll to zoom."></canvas>
+  <div id="labels" class="label-layer" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Space Atlas home">
+      <img src="./assets/mark.svg" alt="" width="39" height="39">
+      <span><strong>Space Atlas</strong><small>INTERACTIVE OBSERVATORY</small></span>
+    </a>
+    <div class="header-actions">
+      <span class="live-badge" id="live-badge"><i></i><span id="live-text">Simulation live</span></span>
+      <button class="icon-button mobile-browse" id="browse-toggle" aria-label="Browse objects" aria-expanded="false"><svg><use href="#i-list"/></svg></button>
+      <button class="icon-button" id="help-open" aria-label="Open controls and information" title="Help"><svg><use href="#i-help"/></svg></button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Celestial body browser">
+    <div class="sidebar-heading"><div><p class="eyebrow">NAVIGATION</p><h2>Browse objects</h2></div><button id="browse-close" class="icon-button close-browse" aria-label="Close browser"><svg><use href="#i-close"/></svg></button></div>
+    <label class="search-box"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Find an object…" aria-label="Find an object"><kbd>/</kbd></label>
+    <nav id="object-nav" aria-label="Objects"></nav>
+    <p class="no-results" id="no-results" hidden>No matching objects.</p>
+  </aside>
+
+  <section class="view-heading" aria-live="polite">
+    <p class="eyebrow" id="view-kicker">01 / ORBITAL MAP</p>
+    <h1 id="view-title">Solar System</h1>
+    <p id="view-subtitle">A live view of our planetary neighborhood</p>
+  </section>
+
+  <section class="inspector" aria-label="Selected object information">
+    <div class="inspector-top"><span class="eyebrow" id="inspector-kicker">MISSION BRIEF</span><span class="inspector-mark" id="inspector-mark">01</span></div>
+    <h2 id="inspector-title">System overview</h2>
+    <p id="inspector-description">Follow eight planets around the Sun. Select any object to fly in for a closer look.</p>
+    <dl id="inspector-stats"></dl>
+    <button class="primary-button" id="inspector-action"><span id="action-text">Visit black hole</span><svg><use href="#i-arrow"/></svg></button>
+  </section>
+
+  <div class="dock" aria-label="Simulation controls">
+    <button class="dock-button play-button" id="play-toggle" aria-label="Pause simulation" title="Pause or play (Space)"><svg><use id="play-icon" href="#i-pause"/></svg></button>
+    <label class="speed-control"><span>Speed</span><select id="speed" aria-label="Simulation speed"><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></label>
+    <span class="dock-divider"></span>
+    <button class="dock-button toggle-button" id="orbits-toggle" aria-pressed="true" title="Show or hide orbital paths"><svg><use href="#i-orbit"/></svg><span>Orbits</span></button>
+    <button class="dock-button toggle-button" id="labels-toggle" aria-pressed="true" title="Show or hide labels"><svg><use href="#i-eye"/></svg><span>Labels</span></button>
+    <span class="dock-divider"></span>
+    <button class="dock-button" id="home-view" aria-label="Return to system overview" title="System overview (Home)"><svg><use href="#i-home"/></svg></button>
+  </div>
+  <div class="view-hint" aria-hidden="true"><span class="hint-dot"></span> Drag to orbit <b>·</b> Scroll to zoom</div>
+  <div id="error-panel" class="error-panel" hidden><h2>3D view unavailable</h2><p>This view requires WebGL 2. Try a current browser with hardware acceleration enabled.</p></div>
+
+  <dialog id="help-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">FIELD GUIDE</p><h2>Explore the atlas</h2></div><button class="icon-button" id="help-close" aria-label="Close help"><svg><use href="#i-close"/></svg></button></div>
+    <p>Choose a body in the browser or click it in the 3D view to fly closer. Drag to orbit and scroll or pinch to zoom.</p>
+    <ul><li><kbd>Space</kbd> Pause or resume motion</li><li><kbd>Home</kbd> Return to the system overview</li><li><kbd>/</kbd> Search the object list</li><li><kbd>+</kbd> / <kbd>−</kbd> Zoom in or out</li></ul>
+    <p class="dialog-note">Orbital data is based on NASA fact sheets. Sizes, distances and time are compressed for visibility. The distant black hole is fictional, and its lensing is an artistic approximation.</p>
+  </dialog>
+  <script type="module" src="./src/main.mjs"></script>
+</body>
+</html>

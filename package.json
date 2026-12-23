@@ -1,0 +1,12 @@
+{
+  "name": "space-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive 3D observatory for the Solar System and a fictional distant black hole.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}
